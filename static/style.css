@@ -30,3 +30,25 @@ h1 {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
 }
+
+form {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 40rem;
+    margin: auto;
+}
+
+input, textarea, button {
+    font: inherit;
+    padding: 0.65rem;
+    min-width: 0;
+}
+
+button {
+    cursor: pointer;
+}
+
+[role="alert"] {
+    color: #962820;
+    text-align: center;
+}

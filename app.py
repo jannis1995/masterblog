@@ -1,10 +1,12 @@
-from pathlib import Path
 import json
+from pathlib import Path
+from threading import Lock
 
-from flask import Flask, render_template
+from flask import Flask, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 app.config['POSTS_FILE'] = Path(app.root_path) / 'posts.json'
+write_lock = Lock()
 
 
 def load_posts():
@@ -13,9 +15,41 @@ def load_posts():
         return json.load(file)
 
 
+def save_posts(posts):
+    """Replace the old file only after writing the complete new list."""
+    path = app.config['POSTS_FILE']
+    temporary = path.with_suffix('.json.tmp')
+    temporary.write_text(json.dumps(posts, ensure_ascii=False, indent=4) + '\n',
+                         encoding='utf-8')
+    temporary.replace(path)
+
+
+def post_fields():
+    return {key: request.form.get(key, '').strip()
+            for key in ('author', 'title', 'content')}
+
+
 @app.route('/')
 def index():
     return render_template('index.html', posts=load_posts())
+
+
+@app.route('/add', methods=['GET', 'POST'])
+def add():
+    if request.method == 'GET':
+        return render_template('add.html', post={})
+
+    fields = post_fields()
+    if not all(fields.values()):
+        return render_template('add.html', post=fields,
+                               error='Please fill in all fields.'), 400
+
+    with write_lock:
+        posts = load_posts()
+        next_id = max((post['id'] for post in posts), default=0) + 1
+        posts.append(dict(fields, id=next_id))
+        save_posts(posts)
+    return redirect(url_for('index'))
 
 
 if __name__ == '__main__':

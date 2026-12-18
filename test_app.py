@@ -35,3 +35,29 @@ class BlogTests(unittest.TestCase):
     def test_html_in_posts_is_escaped(self):
         self.write([dict(self.post, content='<b>Text</b>')])
         self.assertIn('&lt;b&gt;Text&lt;/b&gt;', self.client.get('/').text)
+
+    def test_add_from_form(self):
+        self.assertIn('href="/add"', self.client.get('/').text)
+        form = self.client.get('/add').text
+        for key in ('author', 'title', 'content'):
+            self.assertIn(f'name="{key}"', form)
+        fields = dict(author='  Zoë ', title='Café', content='First line\nSecond line')
+        response = self.client.post('/add', data=fields)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(response.location, '/')
+        before, new = self.read()
+        self.assertEqual(before, self.post)
+        self.assertEqual(new['id'], 6)
+        self.assertEqual(new['author'], 'Zoë')
+        self.assertIn('Café', self.client.get('/').text)
+
+    def test_first_post(self):
+        self.write([])
+        self.client.post('/add', data=self.post)
+        self.assertEqual(self.read()[0]['id'], 1)
+
+    def test_invalid_add_preserves_input_and_file(self):
+        response = self.client.post('/add', data={'title': 'Draft', 'author': '  '})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Draft', response.text)
+        self.assertEqual(self.read(), [self.post])
