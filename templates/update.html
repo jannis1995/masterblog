@@ -1,0 +1,8 @@
+{% extends 'base.html' %}
+{% block title %}Update post{% endblock %}
+{% block content %}
+    <h1>Update post</h1>
+    {% set submit_label = 'Update' %}
+    {% set action = url_for('update', post_id=post.id) %}
+    {% include '_form.html' %}
+{% endblock %}

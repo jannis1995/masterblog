@@ -78,3 +78,28 @@ class BlogTests(unittest.TestCase):
         response = self.client.post('/delete/5', follow_redirects=True)
         self.assertIn('No posts yet.', response.text)
         self.assertEqual(self.read(), [])
+
+    def test_update_form_and_save(self):
+        self.assertIn('href="/update/5"', self.client.get('/').text)
+        form = self.client.get('/update/5').text
+        for expected in ['action="/update/5"', 'value="Ava"', 'value="Hello"',
+                         '>A short story.</textarea>']:
+            self.assertIn(expected, form)
+        changes = dict(author='Mina', title='New title', content='Edited text')
+        response = self.client.post('/update/5', data=dict(changes, id='2'))
+        self.assertEqual(response.location, '/')
+        self.assertEqual(self.read(), [dict(changes, id=5)])
+        self.assertIn('Edited text', self.client.get('/').text)
+
+    def test_invalid_update(self):
+        response = self.client.post('/update/5', data={'title': 'Unfinished'})
+        self.assertEqual(response.status_code, 400)
+        self.assertIn('Unfinished', response.text)
+        self.assertIn('action="/update/5"', response.text)
+        self.assertEqual(self.read(), [self.post])
+
+    def test_missing_post(self):
+        for method in (self.client.get, self.client.post):
+            for path in ('/update/9', '/delete/9'):
+                self.assertEqual(method(path).status_code, 404)
+        self.assertEqual(self.read(), [self.post])

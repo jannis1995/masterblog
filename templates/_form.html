@@ -1,5 +1,5 @@
     {% if error %}<p role="alert">{{ error }}</p>{% endif %}
-    <form method="post">
+    <form action="{{ action }}" method="post">
         <label for="author">Author</label>
         <input id="author" name="author" value="{{ post.author }}" required>
         <label for="title">Title</label>

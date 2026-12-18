@@ -3,5 +3,6 @@
 {% block content %}
     <h1>Add a post</h1>
     {% set submit_label = 'Publish post' %}
+    {% set action = url_for('add') %}
     {% include '_form.html' %}
 {% endblock %}

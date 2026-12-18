@@ -59,6 +59,24 @@ def add():
     return redirect(url_for('index'))
 
 
+@app.route('/update/<int:post_id>', methods=['GET', 'POST'])
+def update(post_id):
+    if request.method == 'GET':
+        post = fetch_post_by_id(load_posts(), post_id)
+        return render_template('update.html', post=post)
+
+    fields = post_fields()
+    with write_lock:
+        posts = load_posts()
+        post = fetch_post_by_id(posts, post_id)
+        if not all(fields.values()):
+            return render_template('update.html', post=dict(fields, id=post_id),
+                                   error='Please fill in all fields.'), 400
+        post.update(fields)
+        save_posts(posts)
+    return redirect(url_for('index'))
+
+
 @app.route('/delete/<int:post_id>', methods=['GET', 'POST'])
 def delete(post_id):
     if request.method == 'GET':
