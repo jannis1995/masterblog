@@ -2,7 +2,7 @@ import json
 from pathlib import Path
 from threading import Lock
 
-from flask import Flask, redirect, render_template, request, url_for
+from flask import Flask, abort, redirect, render_template, request, url_for
 
 app = Flask(__name__)
 app.config['POSTS_FILE'] = Path(app.root_path) / 'posts.json'
@@ -22,6 +22,13 @@ def save_posts(posts):
     temporary.write_text(json.dumps(posts, ensure_ascii=False, indent=4) + '\n',
                          encoding='utf-8')
     temporary.replace(path)
+
+
+def fetch_post_by_id(posts, post_id):
+    for post in posts:
+        if post['id'] == post_id:
+            return post
+    abort(404, description='Post not found.')
 
 
 def post_fields():
@@ -48,6 +55,19 @@ def add():
         posts = load_posts()
         next_id = max((post['id'] for post in posts), default=0) + 1
         posts.append(dict(fields, id=next_id))
+        save_posts(posts)
+    return redirect(url_for('index'))
+
+
+@app.route('/delete/<int:post_id>', methods=['GET', 'POST'])
+def delete(post_id):
+    if request.method == 'GET':
+        post = fetch_post_by_id(load_posts(), post_id)
+        return render_template('delete.html', post=post)
+
+    with write_lock:
+        posts = load_posts()
+        posts.remove(fetch_post_by_id(posts, post_id))
         save_posts(posts)
     return redirect(url_for('index'))
 

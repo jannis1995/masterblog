@@ -1,0 +1,10 @@
+{% extends 'base.html' %}
+{% block title %}Delete post{% endblock %}
+{% block content %}
+    <h1>Delete post?</h1>
+    <form method="post">
+        <p>Delete “{{ post.title }}” by {{ post.author }}?</p>
+        <button type="submit">Delete</button>
+        <a href="{{ url_for('index') }}">Cancel</a>
+    </form>
+{% endblock %}

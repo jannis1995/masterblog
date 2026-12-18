@@ -61,3 +61,20 @@ class BlogTests(unittest.TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertIn('Draft', response.text)
         self.assertEqual(self.read(), [self.post])
+
+    def test_delete_requires_confirmation(self):
+        other = dict(self.post, id=12, title='Keep this')
+        self.write([self.post, other])
+        self.assertIn('href="/delete/5"', self.client.get('/').text)
+        self.assertIn('Hello', self.client.get('/delete/5').text)
+        self.assertEqual(self.read(), [self.post, other])
+        response = self.client.post('/delete/5')
+        self.assertEqual(response.location, '/')
+        self.assertEqual(self.read(), [other])
+        self.assertEqual(self.client.post('/delete/5').status_code, 404)
+        self.assertEqual(self.read(), [other])
+
+    def test_delete_last_post(self):
+        response = self.client.post('/delete/5', follow_redirects=True)
+        self.assertIn('No posts yet.', response.text)
+        self.assertEqual(self.read(), [])
