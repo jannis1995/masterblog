@@ -54,7 +54,7 @@ def add():
     with write_lock:
         posts = load_posts()
         next_id = max((post['id'] for post in posts), default=0) + 1
-        posts.append(dict(fields, id=next_id))
+        posts.append(dict(fields, id=next_id, likes=0))
         save_posts(posts)
     return redirect(url_for('index'))
 
@@ -86,6 +86,16 @@ def delete(post_id):
     with write_lock:
         posts = load_posts()
         posts.remove(fetch_post_by_id(posts, post_id))
+        save_posts(posts)
+    return redirect(url_for('index'))
+
+
+@app.post('/like/<int:post_id>')
+def like(post_id):
+    with write_lock:
+        posts = load_posts()
+        post = fetch_post_by_id(posts, post_id)
+        post['likes'] = post.get('likes', 0) + 1
         save_posts(posts)
     return redirect(url_for('index'))
 

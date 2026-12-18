@@ -9,6 +9,9 @@
         <p><em>Written by {{ post.author }}</em></p>
         <p class="content">{{ post.content }}</p>
         <div class="actions">
+            <form method="post" action="{{ url_for('like', post_id=post.id) }}">
+                <button type="submit">Like ({{ post.get('likes', 0) }})</button>
+            </form>
             <a href="{{ url_for('update', post_id=post.id) }}">Update</a>
             <a href="{{ url_for('delete', post_id=post.id) }}">Delete</a>
         </div>

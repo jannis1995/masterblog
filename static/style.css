@@ -52,3 +52,14 @@ button {
     color: #962820;
     text-align: center;
 }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.actions form {
+    margin: 0 auto 0 0;
+}

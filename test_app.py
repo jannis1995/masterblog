@@ -48,6 +48,7 @@ class BlogTests(unittest.TestCase):
         before, new = self.read()
         self.assertEqual(before, self.post)
         self.assertEqual(new['id'], 6)
+        self.assertEqual(new['likes'], 0)
         self.assertEqual(new['author'], 'Zoë')
         self.assertIn('Café', self.client.get('/').text)
 
@@ -103,3 +104,18 @@ class BlogTests(unittest.TestCase):
             for path in ('/update/9', '/delete/9'):
                 self.assertEqual(method(path).status_code, 404)
         self.assertEqual(self.read(), [self.post])
+
+    def test_like_survives_edit(self):
+        self.assertIn('Like (0)', self.client.get('/').text)
+        for count in (1, 2):
+            response = self.client.post('/like/5', follow_redirects=True)
+            self.assertIn(f'Like ({count})', response.text)
+        self.client.post('/update/5', data=dict(self.post, title='Updated', likes=99))
+        self.assertEqual(self.read()[0]['likes'], 2)
+
+    def test_like_only_modifies_selected_post(self):
+        self.write([self.post, dict(self.post, id=8, likes=3)])
+        self.assertEqual(self.client.get('/like/8').status_code, 405)
+        self.assertEqual(self.client.post('/like/99').status_code, 404)
+        self.client.post('/like/8')
+        self.assertEqual(self.read(), [self.post, dict(self.post, id=8, likes=4)])
