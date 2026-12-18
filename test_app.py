@@ -119,3 +119,11 @@ class BlogTests(unittest.TestCase):
         self.assertEqual(self.client.post('/like/99').status_code, 404)
         self.client.post('/like/8')
         self.assertEqual(self.read(), [self.post, dict(self.post, id=8, likes=4)])
+
+    def test_detail_shows_one_post(self):
+        self.write([self.post, dict(self.post, id=6, title='Another post')])
+        self.assertIn('href="/post/5"', self.client.get('/').text)
+        page = self.client.get('/post/5')
+        self.assertIn('A short story.', page.text)
+        self.assertNotIn('Another post', page.text)
+        self.assertEqual(self.client.get('/post/99').status_code, 404)

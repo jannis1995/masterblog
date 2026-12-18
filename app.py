@@ -41,6 +41,12 @@ def index():
     return render_template('index.html', posts=load_posts())
 
 
+@app.get('/post/<int:post_id>')
+def detail(post_id):
+    post = fetch_post_by_id(load_posts(), post_id)
+    return render_template('detail.html', post=post)
+
+
 @app.route('/add', methods=['GET', 'POST'])
 def add():
     if request.method == 'GET':

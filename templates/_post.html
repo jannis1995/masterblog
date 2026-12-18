@@ -1,0 +1,16 @@
+<article class="post">
+    {% if single %}
+    <h1>{{ post.title }}</h1>
+    {% else %}
+    <h2><a href="{{ url_for('detail', post_id=post.id) }}">{{ post.title }}</a></h2>
+    {% endif %}
+    <p class="byline">Written by {{ post.author }}</p>
+    <p class="content">{{ post.content }}</p>
+    <div class="actions">
+        <form method="post" action="{{ url_for('like', post_id=post.id) }}">
+            <button type="submit">Like ({{ post.get('likes', 0) }})</button>
+        </form>
+        <a href="{{ url_for('update', post_id=post.id) }}">Update</a>
+        <a href="{{ url_for('delete', post_id=post.id) }}" class="delete">Delete</a>
+    </div>
+</article>
